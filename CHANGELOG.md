@@ -9,3 +9,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - Inicialização do repositório em conformidade com a norma GOST v3.
+- Contrato da Traça com o manifesto das automações do Cafofo (v1): documento permanente em `docs/contrato-manifesto.md`, tipos Rust do manifesto e do recibo em `src/contrato.rs` com validação fail-fast de erros nomeados, e teste de contrato contra pacote de exemplo (traca#2).
