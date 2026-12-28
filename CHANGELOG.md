@@ -9,3 +9,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - Inicialização do repositório em conformidade com a norma GOST v3.
+- CI externa no GitHub (onda 1): `.github/workflows/ci.yml` com os checks da crate (fmt, clippy, testes) na imagem hermética `ghcr.io/lumenpink/gost-ci-rust`, e o contrato do espelho em `docs/dev/ci-e-espelho-github.md` (traca#12).
