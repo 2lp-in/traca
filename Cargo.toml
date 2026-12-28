@@ -1,6 +1,6 @@
 [package]
 name = "traca"
-version = "0.0.2-dev.2+20261227.f55cf23"
+version = "0.0.2-dev.3+20261228.bc6dac3"
 edition = "2024"
 description = "Serviço de leitura de documentos (OCR) das automações do Cafofo — come o papel e devolve texto estruturado"
 license = "GPL-3.0"
