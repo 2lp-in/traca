@@ -5,9 +5,7 @@
 //! `tests/fixtures/pacote-exemplo/`, com `sizeBytes`/`sha256` reais dos
 //! arquivos da fixture.
 
-use traca::contrato::{
-    ErroContrato, Manifesto, PapelArquivo, Recibo, StatusItem, StatusRecibo,
-};
+use traca::contrato::{ErroContrato, Manifesto, PapelArquivo, Recibo, StatusItem, StatusRecibo};
 
 fn fixture(nome: &str) -> String {
     let caminho = format!(
@@ -22,9 +20,36 @@ fn manifesto_exemplo() -> String {
     fixture("manifest.json")
 }
 
-/// Troca um trecho do JSON do exemplo; falha o teste se o trecho não existir
-/// (fixture mudou sem o teste acompanhar).
+/// Remove a formatação (espaços fora das strings) do JSON, pra os testes
+/// não dependerem de como a fixture está formatada em disco.
+fn compactar(json: &str) -> String {
+    let mut saida = String::with_capacity(json.len());
+    let mut dentro_de_string = false;
+    let mut escapado = false;
+    for c in json.chars() {
+        if dentro_de_string {
+            saida.push(c);
+            if escapado {
+                escapado = false;
+            } else if c == '\\' {
+                escapado = true;
+            } else if c == '"' {
+                dentro_de_string = false;
+            }
+        } else if c == '"' {
+            dentro_de_string = true;
+            saida.push(c);
+        } else if !c.is_whitespace() {
+            saida.push(c);
+        }
+    }
+    saida
+}
+
+/// Troca um trecho do JSON do exemplo (na forma compacta); falha o teste
+/// se o trecho não existir (fixture mudou sem o teste acompanhar).
 fn mutar(json: &str, de: &str, para: &str) -> String {
+    let json = compactar(json);
     assert!(json.contains(de), "trecho não encontrado na fixture: {de}");
     json.replacen(de, para, 1)
 }
@@ -39,7 +64,10 @@ fn pacote_de_exemplo_e_valido() {
         .unwrap_or_else(|erros| panic!("pacote de exemplo devia ser válido: {erros:?}"));
 
     assert_eq!(manifesto.manifest_version, "1");
-    assert_eq!(manifesto.submission_id, "7b3f1c2e-9a44-4e5b-b8c1-2d6f0a1554aa");
+    assert_eq!(
+        manifesto.submission_id,
+        "7b3f1c2e-9a44-4e5b-b8c1-2d6f0a1554aa"
+    );
     assert_eq!(manifesto.submitted_by, "blau");
     assert_eq!(manifesto.converter.name, "cafofo-automacoes");
     assert_eq!(manifesto.items.len(), 1);
@@ -83,7 +111,11 @@ fn recibo_de_exemplo_e_valido() {
     assert_eq!(item.status, StatusItem::Revisao);
     assert_eq!(
         item.sidecars,
-        ["foto-os-1554-1.json", "foto-os-1554-1.md", "foto-os-1554-1-texto.pdf"]
+        [
+            "foto-os-1554-1.json",
+            "foto-os-1554-1.md",
+            "foto-os-1554-1-texto.pdf"
+        ]
     );
     assert_eq!(item.review.len(), 1);
     let revisao = &item.review[0];
@@ -106,7 +138,11 @@ fn json_invalido_e_recusado_com_codigo_nomeado() {
 
 #[test]
 fn versao_nao_suportada_e_recusada() {
-    let json = mutar(&manifesto_exemplo(), "\"manifestVersion\": \"1\"", "\"manifestVersion\": \"2\"");
+    let json = mutar(
+        &manifesto_exemplo(),
+        "\"manifestVersion\":\"1\"",
+        "\"manifestVersion\":\"2\"",
+    );
     let erros = Manifesto::parse(&json).unwrap_err();
     assert_eq!(codigos(&erros), ["ERR_MANIFEST_VERSAO_NAO_SUPORTADA"]);
     assert_eq!(erros[0].field, "manifestVersion");
@@ -116,8 +152,8 @@ fn versao_nao_suportada_e_recusada() {
 fn campo_desconhecido_no_envelope_e_recusado() {
     let json = mutar(
         &manifesto_exemplo(),
-        "\"submittedBy\": \"blau\"",
-        "\"submittedBy\": \"blau\", \"surpresa\": 1",
+        "\"submittedBy\":\"blau\"",
+        "\"submittedBy\":\"blau\",\"surpresa\":1",
     );
     let erros = Manifesto::parse(&json).unwrap_err();
     assert_eq!(codigos(&erros), ["ERR_MANIFEST_CAMPO_DESCONHECIDO"]);
@@ -128,8 +164,8 @@ fn campo_desconhecido_no_envelope_e_recusado() {
 fn campo_desconhecido_no_item_e_recusado() {
     let json = mutar(
         &manifesto_exemplo(),
-        "\"expectedType\": \"ordem-de-servico\"",
-        "\"expectedType\": \"ordem-de-servico\", \"cor\": \"vermelho\"",
+        "\"expectedType\":\"ordem-de-servico\"",
+        "\"expectedType\":\"ordem-de-servico\",\"cor\":\"vermelho\"",
     );
     let erros = Manifesto::parse(&json).unwrap_err();
     assert_eq!(codigos(&erros), ["ERR_MANIFEST_CAMPO_DESCONHECIDO"]);
@@ -139,7 +175,7 @@ fn campo_desconhecido_no_item_e_recusado() {
 
 #[test]
 fn campo_obrigatorio_ausente_e_recusado() {
-    let json = mutar(&manifesto_exemplo(), "\"submittedBy\": \"blau\", ", "");
+    let json = mutar(&manifesto_exemplo(), ",\"submittedBy\":\"blau\"", "");
     let erros = Manifesto::parse(&json).unwrap_err();
     assert_eq!(codigos(&erros), ["ERR_MANIFEST_CAMPO_AUSENTE"]);
     assert_eq!(erros[0].field, "submittedBy");
@@ -208,8 +244,8 @@ fn item_sem_arquivos_e_recusado() {
 fn item_com_dois_principais_e_recusado() {
     let json = mutar(
         &manifesto_exemplo(),
-        "\"file\": \"foto-os-1554-2.jpg\", \"role\": \"complemento\"",
-        "\"file\": \"foto-os-1554-2.jpg\", \"role\": \"principal\"",
+        "\"file\":\"foto-os-1554-2.jpg\",\"role\":\"complemento\"",
+        "\"file\":\"foto-os-1554-2.jpg\",\"role\":\"principal\"",
     );
     let erros = Manifesto::parse(&json).unwrap_err();
     assert_eq!(codigos(&erros), ["ERR_MANIFEST_ITEM_SEM_PRINCIPAL"]);
@@ -220,8 +256,8 @@ fn item_com_dois_principais_e_recusado() {
 fn papel_desconhecido_e_recusado() {
     let json = mutar(
         &manifesto_exemplo(),
-        "\"role\": \"principal\"",
-        "\"role\": \"capa\"",
+        "\"role\":\"principal\"",
+        "\"role\":\"capa\"",
     );
     let erros = Manifesto::parse(&json).unwrap_err();
     assert_eq!(codigos(&erros), ["ERR_TRACA_ARQUIVO_PAPEL_DESCONHECIDO"]);
@@ -245,7 +281,7 @@ fn recibo_com_campo_desconhecido_e_recusado() {
     let json = mutar(
         &fixture("recibo.json"),
         "\"consumer\":",
-        "\"surpresa\": 1, \"consumer\":",
+        "\"surpresa\":1,\"consumer\":",
     );
     let erros = Recibo::parse(&json).unwrap_err();
     assert_eq!(codigos(&erros), ["ERR_MANIFEST_CAMPO_DESCONHECIDO"]);
