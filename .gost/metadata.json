@@ -1,0 +1,20 @@
+{
+  "abstract": "Projeto traca estruturado conforme a norma GOST v3 e o perfil Lilya.",
+  "icon": "📦",
+  "schema_version": "1.0.0",
+  "site_type": "service",
+  "slug": "traca",
+  "summary": "Serviço de leitura de documentos (OCR) das automações do Cafofo — come o papel e devolve texto estruturado",
+  "tagline": "Serviço de leitura de documentos (OCR) das automações do Cafofo — come o papel e devolve texto estruturado",
+  "tags": [
+    "gost",
+    "gosplan",
+    "rust",
+    "transfeminist"
+  ],
+  "theme": {
+    "accent_color": "#cba6f7",
+    "bg_color": "#1e1e2e"
+  },
+  "title": "traca"
+}

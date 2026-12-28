@@ -1,0 +1,15 @@
+[package]
+name = "traca"
+version = "0.0.1-dev.1+20261228.0000000"
+edition = "2024"
+description = "Serviço de leitura de documentos (OCR) das automações do Cafofo — come o papel e devolve texto estruturado"
+license = "GPL-3.0"
+
+[dependencies]
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = true
