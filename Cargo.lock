@@ -88,7 +88,7 @@ dependencies = [
 
 [[package]]
 name = "traca"
-version = "0.0.2-dev.3+20261228.bc6dac3"
+version = "0.0.2-dev.4+20261228.c66bdf2"
 dependencies = [
  "serde",
  "serde_json",

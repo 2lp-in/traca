@@ -12,3 +12,6 @@
 
 # Metadados de agentes locais
 .antigravity/
+
+# Saída do cargo-mutants (artefato de bancada, nunca versionar)
+mutants.out*/

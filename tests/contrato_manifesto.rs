@@ -277,6 +277,33 @@ fn hash_malformado_e_recusado() {
 }
 
 #[test]
+fn submission_id_com_tamanho_certo_mas_invalido_e_recusado() {
+    // 36 caracteres com as posições de hífen certas, mas "zz" no fim não é
+    // hexadecimal: tamanho certo não basta, o conteúdo tem de conferir.
+    let json = mutar(
+        &manifesto_exemplo(),
+        "7b3f1c2e-9a44-4e5b-b8c1-2d6f0a1554aa",
+        "7b3f1c2e-9a44-4e5b-b8c1-2d6f0a1554zz",
+    );
+    let erros = Manifesto::parse(&json).unwrap_err();
+    assert_eq!(codigos(&erros), ["ERR_MANIFEST_SUBMISSION_ID_INVALIDO"]);
+    assert_eq!(erros[0].field, "submissionId");
+}
+
+#[test]
+fn recibo_com_campo_desconhecido_em_erro_e_recusado() {
+    let json = mutar(
+        &fixture("recibo.json"),
+        "\"errors\":[],\"id\":\"os-1554\"",
+        "\"errors\":[{\"code\":\"ERR_X\",\"field\":\"f\",\"message\":\"m\",\"surpresa\":1}],\"id\":\"os-1554\"",
+    );
+    let erros = Recibo::parse(&json).unwrap_err();
+    assert_eq!(codigos(&erros), ["ERR_MANIFEST_CAMPO_DESCONHECIDO"]);
+    assert_eq!(erros[0].field, "surpresa");
+    assert_eq!(erros[0].item.as_deref(), Some("os-1554"));
+}
+
+#[test]
 fn recibo_com_campo_desconhecido_e_recusado() {
     let json = mutar(
         &fixture("recibo.json"),
